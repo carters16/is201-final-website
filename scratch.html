@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<!-- Carter Smith / IS 201-002 / Dec 1, 2026 -->
+<!-- From-scratch page: built from a blank HTML file with my own stylesheet only. -->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Rock climbing — how Carter Smith plans a climbing session, the gear he brings, and a live Tableau graph from his IS 201 project.">
+    <title>Rock Climbing — Carter Smith</title>
+    <link rel="stylesheet" href="styles/scratch.css">
+</head>
+<body id="top">
+    <div class="topnav">
+        <a href="#about-climbing">About Climbing</a>
+        <a href="#session">A Session</a>
+        <a href="#video">Technique Video</a>
+        <a href="#tableau">Tableau Graph</a>
+        <a href="index.html">Home</a>
+        <a href="app.html">Hangboard Timer</a>
+    </div>
+
+    <div class="page">
+        <h1>Rock Climbing</h1>
+        <p class="subtitle">My favorite way to spend a free afternoon &mdash; and a good workout for problem-solving, too.</p>
+
+        <div class="card" id="about-climbing">
+            <span class="card-badge">My Hobby</span>
+            <h2>Why I Climb</h2>
+            <p>I started climbing because it is the rare sport that is equal parts physical and mental. Every route is a puzzle: you have to read the holds, plan your moves, and commit to them. When a sequence finally clicks after a few failed tries, it feels a lot like cracking a hard homework problem &mdash; except you are forty feet off the ground.</p>
+            <p>Climbing is also how I stay in shape between classes at BYU. A couple of sessions a week keeps my fingers strong and my head clear, and the climbing community at the gym is one of the friendliest groups I have found in Provo.</p>
+            <div class="photo-block">
+                <img src="images/bouldering.jpg" alt="A climber bouldering on a rock face at Coopers Rock">
+                <p class="caption">Bouldering outdoors at Coopers Rock. Photo: Wikimedia Commons.</p>
+            </div>
+            <p><a href="#top">Back to top</a></p>
+        </div>
+
+        <div class="card" id="session">
+            <span class="card-badge">How-To</span>
+            <h2>How I Plan a Climbing Session</h2>
+            <ol>
+                <li>Pick the day and the gym (or the crag, if the weather is good).</li>
+                <li>Pack my gear bag:
+                    <ul>
+                        <li>Climbing shoes</li>
+                        <li>Chalk bag and chalk</li>
+                        <li>Harness and belay device (for rope climbing)</li>
+                        <li>Water bottle and a snack</li>
+                        <li>Hangboard timer app, for the warm-up</li>
+                    </ul>
+                </li>
+                <li>Warm up for ten minutes: easy routes, stretching, and a few hangs on the hangboard.</li>
+                <li>Work on two or three project routes that are just above my current level.</li>
+                <li>Finish with easy climbing to cool down, then stretch and log the session.</li>
+            </ol>
+            <p>That last step matters more than it sounds. Writing down what I sent &mdash; and what shut me down &mdash; is how I know what to work on next time. My <a href="app.html">hangboard timer</a> keeps track of the sets for me.</p>
+            <p><a href="#top">Back to top</a></p>
+        </div>
+
+        <div class="card" id="video">
+            <span class="card-badge">Watch</span>
+            <h2>Climbing Technique</h2>
+            <p>This REI video covers the fundamentals I come back to whenever my footwork gets sloppy: quiet feet, straight arms, and climbing with your legs instead of muscling through with your arms.</p>
+            <div class="videowrap">
+                <iframe src="https://www.youtube.com/embed/GdvmNTZzYZ4" title="REI — Climbing Techniques" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+            </div>
+            <p><a href="#top">Back to top</a></p>
+        </div>
+
+        <div class="card" id="tableau">
+            <span class="card-badge">Data</span>
+            <h2>My IS 201 Tableau Project</h2>
+            <p>Climbing is my hobby, but data is my major. This is the live, interactive Tableau graph I built for my IS&nbsp;201 Unit 4 project, showing quarterly LinkedIn job postings by remote-work policy, with a trendline. You can hover over the points, filter, and explore it right here &mdash; it is the real visualization, not a picture of one.</p>
+            <div class="tableauwrap">
+                <div class="tableauPlaceholder" id="viz1764620000000" style="position: relative;">
+                    <noscript><a href="https://public.tableau.com/views/IS201Unit4TableauProject/Q8-QuarterlyPostingsbyRemotePolyTrendline"><img alt="Quarterly postings by remote policy" src="https://public.tableau.com/static/images/IS/IS201Unit4TableauProject/Q8-QuarterlyPostingsbyRemotePolyTrendline/1_rss.png" style="border: none"></a></noscript>
+                    <object class="tableauViz" style="display: none;">
+                        <param name="host_url" value="https%3A%2F%2Fpublic.tableau.com%2F">
+                        <param name="embed_code_version" value="3">
+                        <param name="site_root" value="">
+                        <param name="name" value="IS201Unit4TableauProject/Q8-QuarterlyPostingsbyRemotePolyTrendline">
+                        <param name="tabs" value="no">
+                        <param name="toolbar" value="yes">
+                        <param name="static_image" value="https://public.tableau.com/static/images/IS/IS201Unit4TableauProject/Q8-QuarterlyPostingsbyRemotePolyTrendline/1.png">
+                        <param name="animate_transition" value="yes">
+                        <param name="display_static_image" value="yes">
+                        <param name="display_spinner" value="yes">
+                        <param name="display_overlay" value="yes">
+                        <param name="display_count" value="yes">
+                        <param name="language" value="en-US">
+                        <param name="filter" value="publish=yes">
+                    </object>
+                </div>
+                <script type="text/javascript">
+                    var divElement = document.getElementById("viz1764620000000");
+                    var vizElement = divElement.getElementsByTagName("object")[0];
+                    vizElement.style.width = "100%";
+                    vizElement.style.height = "600px";
+                    var scriptElement = document.createElement("script");
+                    scriptElement.src = "https://public.tableau.com/javascripts/api/viz_v1.js";
+                    vizElement.parentNode.insertBefore(scriptElement, vizElement);
+                </script>
+            </div>
+            <p><a href="#top">Back to top</a></p>
+        </div>
+
+        <div class="card" id="about-me">
+            <span class="card-badge">About Me</span>
+            <h2>About Me</h2>
+            <div class="photo-block">
+                <img src="images/carter.png" alt="Carter Smith" style="max-width: 280px;">
+                <p class="caption">That&rsquo;s me. BYU Pre-Business student, climber, and Mario Kart enthusiast.</p>
+            </div>
+            <p>I&rsquo;m Carter Smith, a Pre-Business student at BYU&rsquo;s Marriott School of Business. I&rsquo;m from Germantown, Tennessee, and I spent two years as a volunteer missionary in Panama City, Panama, where I became fluent in Spanish. When I&rsquo;m not in class, I&rsquo;m usually climbing, volunteering with Kids on the Move, or playing Mario Kart.</p>
+            <p><a href="#top">Back to top</a></p>
+        </div>
+
+        <div class="footernav">
+            <a href="index.html">Home</a>
+            <a href="resume.html">R&eacute;sum&eacute;</a>
+            <a href="about.html">About</a>
+            <a href="app.html">Hangboard Timer App</a>
+        </div>
+    </div>
+</body>
+</html>

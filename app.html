@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<!-- Carter Smith / IS 201-002 / Dec 1, 2026 -->
+<!-- Hangboard Interval Timer — a small web app built in collaboration with AI -->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Hangboard interval timer for rock climbing training — configurable hang and rest intervals, sets, and reps.">
+    <title>Hangboard Timer — Carter Smith</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 0;
+            background: #171a21;
+            color: #e8e6e1;
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.5;
+        }
+        .wrap { max-width: 720px; margin: 0 auto; padding: 24px 20px 60px 20px; }
+        .topnav { text-align: center; padding: 14px 0 4px 0; font-size: 15px; }
+        .topnav a { color: #e8a04c; text-decoration: none; margin: 0 10px; }
+        .topnav a:hover { text-decoration: underline; }
+        h1 { text-align: center; font-size: 34px; margin: 10px 0 2px 0; color: #ffffff; }
+        .subtitle { text-align: center; color: #9aa0a8; margin: 0 0 24px 0; }
+        .panel {
+            background: #23272f;
+            border: 1px solid #343a45;
+            border-radius: 14px;
+            padding: 20px 22px;
+            margin: 18px 0;
+        }
+        .panel h2 { margin: 0 0 14px 0; font-size: 18px; color: #e8a04c; }
+        .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .controls label { display: block; font-size: 13px; color: #9aa0a8; margin-bottom: 4px; }
+        .controls input {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 18px;
+            border-radius: 8px;
+            border: 1px solid #343a45;
+            background: #171a21;
+            color: #ffffff;
+        }
+        .presets { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+        .presets button {
+            background: #2e333d;
+            color: #e8e6e1;
+            border: 1px solid #454c59;
+            border-radius: 20px;
+            padding: 7px 14px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .presets button:hover { background: #3a404c; }
+        .display { text-align: center; padding: 26px 10px 10px 10px; }
+        .phase {
+            display: inline-block;
+            font-size: 15px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+        .phase.hang { background: #c0392b; color: #fff; }
+        .phase.rest { background: #2471a3; color: #fff; }
+        .phase.ready { background: #e8a04c; color: #171a21; }
+        .phase.done { background: #27ae60; color: #fff; }
+        .phase.idle { background: #343a45; color: #e8e6e1; }
+        .timer { font-size: 96px; font-weight: bold; line-height: 1.05; font-variant-numeric: tabular-nums; }
+        .meta { color: #9aa0a8; font-size: 16px; margin-top: 6px; }
+        .progress-track {
+            height: 12px;
+            background: #171a21;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 18px 0 6px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #e8a04c;
+            border-radius: 6px;
+            transition: width 0.2s linear;
+        }
+        .progress-label { font-size: 13px; color: #9aa0a8; text-align: right; }
+        .buttons { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+        .buttons button {
+            font-size: 17px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 26px;
+            cursor: pointer;
+        }
+        .btn-start { background: #27ae60; color: #fff; }
+        .btn-start:hover { background: #229954; }
+        .btn-pause { background: #e8a04c; color: #171a21; }
+        .btn-pause:hover { background: #d18d36; }
+        .btn-reset { background: #343a45; color: #e8e6e1; }
+        .btn-reset:hover { background: #454c59; }
+        .buttons button:disabled { opacity: 0.45; cursor: not-allowed; }
+        .log { list-style: none; padding: 0; margin: 0; }
+        .log li {
+            padding: 9px 4px;
+            border-bottom: 1px solid #343a45;
+            font-size: 15px;
+        }
+        .log li:last-child { border-bottom: none; }
+        .log .empty { color: #9aa0a8; }
+        .note { color: #9aa0a8; font-size: 14px; }
+        .footer { text-align: center; margin-top: 26px; font-size: 14px; color: #9aa0a8; }
+        .footer a { color: #e8a04c; }
+        @media (max-width: 520px) {
+            .timer { font-size: 72px; }
+            .controls { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="topnav">
+            <a href="index.html">Home</a>
+            <a href="resume.html">R&eacute;sum&eacute;</a>
+            <a href="about.html">About</a>
+            <a href="scratch.html">Rock Climbing</a>
+        </div>
+
+        <h1>Hangboard Timer</h1>
+        <p class="subtitle">Interval training for stronger fingers &mdash; built by Carter Smith with AI.</p>
+
+        <div class="panel">
+            <h2>Your Workout</h2>
+            <div class="controls">
+                <div>
+                    <label for="hangSecs">Hang time (seconds)</label>
+                    <input type="number" id="hangSecs" min="1" max="120" value="7">
+                </div>
+                <div>
+                    <label for="restSecs">Rest time (seconds)</label>
+                    <input type="number" id="restSecs" min="1" max="300" value="3">
+                </div>
+                <div>
+                    <label for="reps">Reps per set (hangs)</label>
+                    <input type="number" id="reps" min="1" max="20" value="6">
+                </div>
+                <div>
+                    <label for="sets">Number of sets</label>
+                    <input type="number" id="sets" min="1" max="10" value="3">
+                </div>
+            </div>
+            <div class="presets">
+                <button type="button" data-preset="7,3,6,3">Repeaters &middot; 7s on / 3s off &times; 6, 3 sets</button>
+                <button type="button" data-preset="10,50,5,3">Max hangs &middot; 10s on / 50s off &times; 5, 3 sets</button>
+                <button type="button" data-preset="5,10,4,2">Beginner &middot; 5s on / 10s off &times; 4, 2 sets</button>
+            </div>
+            <p class="note">Total workout: <span id="totalTime">3 min 33 sec</span> &middot; <span id="totalHangs">18 hangs</span></p>
+        </div>
+
+        <div class="panel display">
+            <div><span class="phase idle" id="phaseLabel">Ready</span></div>
+            <div class="timer" id="timerDisplay">0:07</div>
+            <div class="meta" id="metaLine">Set &mdash; of &mdash; &middot; Rep &mdash; of &mdash;</div>
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="progress-label" id="progressLabel">0% complete &middot; 0:00 elapsed</div>
+            <div class="buttons">
+                <button type="button" class="btn-start" id="startBtn">Start</button>
+                <button type="button" class="btn-pause" id="pauseBtn" disabled>Pause</button>
+                <button type="button" class="btn-reset" id="resetBtn">Reset</button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Session Log</h2>
+            <ul class="log" id="logList">
+                <li class="empty">No sets completed yet. Press Start and climb!</li>
+            </ul>
+        </div>
+
+        <p class="footer">Part of <a href="scratch.html">Carter&rsquo;s rock climbing page</a>. Sound on for beeps &mdash; two beeps mean hang, one beep means rest.</p>
+    </div>
+
+    <script>
+        (function () {
+            var hangInput = document.getElementById("hangSecs");
+            var restInput = document.getElementById("restSecs");
+            var repsInput = document.getElementById("reps");
+            var setsInput = document.getElementById("sets");
+            var totalTimeEl = document.getElementById("totalTime");
+            var totalHangsEl = document.getElementById("totalHangs");
+            var phaseLabel = document.getElementById("phaseLabel");
+            var timerDisplay = document.getElementById("timerDisplay");
+            var metaLine = document.getElementById("metaLine");
+            var progressFill = document.getElementById("progressFill");
+            var progressLabel = document.getElementById("progressLabel");
+            var startBtn = document.getElementById("startBtn");
+            var pauseBtn = document.getElementById("pauseBtn");
+            var resetBtn = document.getElementById("resetBtn");
+            var logList = document.getElementById("logList");
+
+            var phases = [];          // {type: "ready"|"hang"|"rest", secs, set, rep}
+            var currentIndex = 0;
+            var remainingMs = 0;
+            var endAt = 0;
+            var timerId = null;
+            var running = false;
+            var paused = false;
+            var totalMs = 0;
+            var elapsedMs = 0;
+            var lastTickSecond = -1;
+            var audioCtx = null;
+            var workoutStartTime = null;
+
+            function clampInt(el, min, max, fallback) {
+                var v = parseInt(el.value, 10);
+                if (isNaN(v)) return fallback;
+                return Math.max(min, Math.min(max, v));
+            }
+
+            function readSettings() {
+                return {
+                    hang: clampInt(hangInput, 1, 120, 7),
+                    rest: clampInt(restInput, 1, 300, 3),
+                    reps: clampInt(repsInput, 1, 20, 6),
+                    sets: clampInt(setsInput, 1, 10, 3)
+                };
+            }
+
+            function formatClock(totalSeconds) {
+                totalSeconds = Math.max(0, Math.ceil(totalSeconds));
+                var m = Math.floor(totalSeconds / 60);
+                var s = totalSeconds % 60;
+                return m + ":" + (s < 10 ? "0" : "") + s;
+            }
+
+            function formatDuration(totalSeconds) {
+                totalSeconds = Math.round(totalSeconds);
+                var m = Math.floor(totalSeconds / 60);
+                var s = totalSeconds % 60;
+                return m > 0 ? m + " min " + s + " sec" : s + " sec";
+            }
+
+            function updateTotals() {
+                var s = readSettings();
+                var hangTotal = s.hang * s.reps * s.sets;
+                var restTotal = s.rest * (s.reps * s.sets - 1);
+                totalTimeEl.textContent = formatDuration(hangTotal + restTotal);
+                totalHangsEl.textContent = (s.reps * s.sets) + " hangs";
+            }
+
+            function buildPhases() {
+                var s = readSettings();
+                phases = [{ type: "ready", secs: 3, set: 0, rep: 0 }];
+                for (var set = 1; set <= s.sets; set++) {
+                    for (var rep = 1; rep <= s.reps; rep++) {
+                        phases.push({ type: "hang", secs: s.hang, set: set, rep: rep });
+                        var isLast = (set === s.sets && rep === s.reps);
+                        if (!isLast) {
+                            phases.push({ type: "rest", secs: s.rest, set: set, rep: rep });
+                        }
+                    }
+                }
+                totalMs = phases.reduce(function (sum, p) { return sum + p.secs * 1000; }, 0);
+            }
+
+            function getAudio() {
+                if (!audioCtx) {
+                    var AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) audioCtx = new AC();
+                }
+                if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+                return audioCtx;
+            }
+
+            function beep(freq, durationMs, delayMs) {
+                var ctx = getAudio();
+                if (!ctx) return;
+                var osc = ctx.createOscillator();
+                var gain = ctx.createGain();
+                osc.type = "sine";
+                osc.frequency.value = freq;
+                var t = ctx.currentTime + (delayMs || 0) / 1000;
+                gain.gain.setValueAtTime(0.0001, t);
+                gain.gain.exponentialRampToValueAtTime(0.5, t + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, t + durationMs / 1000);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(t);
+                osc.stop(t + durationMs / 1000 + 0.05);
+            }
+
+            function phaseBeeps(type) {
+                if (type === "hang") { beep(880, 180, 0); beep(880, 180, 220); }
+                else if (type === "rest") { beep(660, 180, 0); }
+                else if (type === "done") { beep(880, 200, 0); beep(880, 200, 250); beep(1174, 400, 500); }
+            }
+
+            function setPhaseLabel(type) {
+                phaseLabel.className = "phase " + type;
+                phaseLabel.textContent = type === "hang" ? "Hang" : type === "rest" ? "Rest" : type === "ready" ? "Get Ready" : type === "done" ? "Done!" : "Ready";
+            }
+
+            function render() {
+                var p = phases[currentIndex];
+                var secsLeft = remainingMs / 1000;
+                timerDisplay.textContent = formatClock(secsLeft);
+                if (p && p.type === "hang") {
+                    metaLine.textContent = "Set " + p.set + " of " + readSettings().sets + " \u00b7 Rep " + p.rep + " of " + readSettings().reps;
+                } else if (p && p.type === "rest") {
+                    var s2 = readSettings();
+                    var nextText = (p.rep >= s2.reps)
+                        ? "next: Set " + (p.set + 1) + ", Rep 1"
+                        : "next: Rep " + (p.rep + 1);
+                    metaLine.textContent = "Resting \u2014 Set " + p.set + " of " + s2.sets + " \u00b7 " + nextText;
+                } else if (p && p.type === "ready") {
+                    metaLine.textContent = "Get on the board \u2014 first hang starts soon";
+                } else {
+                    metaLine.textContent = "Set \u2014 of \u2014 \u00b7 Rep \u2014 of \u2014";
+                }
+                var done = Math.min(100, Math.round((elapsedMs / totalMs) * 100));
+                progressFill.style.width = done + "%";
+                progressLabel.textContent = done + "% complete \u00b7 " + formatClock(elapsedMs / 1000) + " elapsed";
+            }
+
+            function logSet(setNum) {
+                var empty = logList.querySelector(".empty");
+                if (empty) empty.remove();
+                var li = document.createElement("li");
+                var now = new Date();
+                var time = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
+                li.textContent = "Set " + setNum + " complete \u2014 " + time + " \u00b7 " + readSettings().reps + " hangs of " + readSettings().hang + "s";
+                logList.appendChild(li);
+            }
+
+            function logDone() {
+                var li = document.createElement("li");
+                li.textContent = "Workout complete \u2014 " + formatClock(elapsedMs / 1000) + " total \u00b7 " + readSettings().sets + " sets, " + (readSettings().reps * readSettings().sets) + " hangs";
+                logList.appendChild(li);
+            }
+
+            function tick() {
+                var now = Date.now();
+                remainingMs = Math.max(0, endAt - now);
+                elapsedMs = totalMs - phases.slice(currentIndex).reduce(function (sum, p) { return sum + p.secs * 1000; }, 0) + (phases[currentIndex].secs * 1000 - remainingMs);
+                var whole = Math.ceil(remainingMs / 1000);
+                if (whole <= 3 && whole >= 1 && whole !== lastTickSecond) {
+                    lastTickSecond = whole;
+                    beep(1100, 90, 0);
+                }
+                if (remainingMs <= 0) {
+                    advancePhase();
+                } else {
+                    render();
+                }
+            }
+
+            function advancePhase() {
+                var finished = phases[currentIndex];
+                if (finished && finished.type === "hang" && finished.rep === readSettings().reps) {
+                    logSet(finished.set);
+                }
+                currentIndex++;
+                lastTickSecond = -1;
+                if (currentIndex >= phases.length) {
+                    finishWorkout();
+                    return;
+                }
+                var p = phases[currentIndex];
+                remainingMs = p.secs * 1000;
+                endAt = Date.now() + remainingMs;
+                setPhaseLabel(p.type);
+                phaseBeeps(p.type);
+                render();
+            }
+
+            function finishWorkout() {
+                clearInterval(timerId);
+                timerId = null;
+                running = false;
+                elapsedMs = totalMs;
+                setPhaseLabel("done");
+                timerDisplay.textContent = "0:00";
+                metaLine.textContent = "Nice work \u2014 workout complete";
+                progressFill.style.width = "100%";
+                progressLabel.textContent = "100% complete \u00b7 " + formatClock(totalMs / 1000) + " elapsed";
+                phaseBeeps("done");
+                logDone();
+                startBtn.disabled = false;
+                startBtn.textContent = "Start";
+                pauseBtn.disabled = true;
+                pauseBtn.textContent = "Pause";
+            }
+
+            function startWorkout() {
+                getAudio();
+                buildPhases();
+                currentIndex = 0;
+                elapsedMs = 0;
+                workoutStartTime = Date.now();
+                var p = phases[0];
+                remainingMs = p.secs * 1000;
+                endAt = Date.now() + remainingMs;
+                setPhaseLabel(p.type);
+                phaseBeeps(p.type);
+                running = true;
+                paused = false;
+                startBtn.disabled = true;
+                pauseBtn.disabled = false;
+                pauseBtn.textContent = "Pause";
+                hangInput.disabled = true;
+                restInput.disabled = true;
+                repsInput.disabled = true;
+                setsInput.disabled = true;
+                render();
+                timerId = setInterval(tick, 100);
+            }
+
+            function pauseWorkout() {
+                if (!running) return;
+                if (!paused) {
+                    clearInterval(timerId);
+                    timerId = null;
+                    paused = true;
+                    pauseBtn.textContent = "Resume";
+                    setPhaseLabel("idle");
+                    phaseLabel.textContent = "Paused";
+                } else {
+                    endAt = Date.now() + remainingMs;
+                    paused = false;
+                    pauseBtn.textContent = "Pause";
+                    setPhaseLabel(phases[currentIndex].type);
+                    timerId = setInterval(tick, 100);
+                }
+            }
+
+            function resetWorkout() {
+                clearInterval(timerId);
+                timerId = null;
+                running = false;
+                paused = false;
+                currentIndex = 0;
+                elapsedMs = 0;
+                remainingMs = 0;
+                setPhaseLabel("idle");
+                timerDisplay.textContent = formatClock(readSettings().hang);
+                metaLine.textContent = "Set \u2014 of \u2014 \u00b7 Rep \u2014 of \u2014";
+                progressFill.style.width = "0%";
+                progressLabel.textContent = "0% complete \u00b7 0:00 elapsed";
+                startBtn.disabled = false;
+                startBtn.textContent = "Start";
+                pauseBtn.disabled = true;
+                pauseBtn.textContent = "Pause";
+                hangInput.disabled = false;
+                restInput.disabled = false;
+                repsInput.disabled = false;
+                setsInput.disabled = false;
+            }
+
+            document.querySelectorAll(".presets button").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    var parts = btn.getAttribute("data-preset").split(",");
+                    hangInput.value = parts[0];
+                    restInput.value = parts[1];
+                    repsInput.value = parts[2];
+                    setsInput.value = parts[3];
+                    updateTotals();
+                    timerDisplay.textContent = formatClock(parseInt(parts[0], 10));
+                });
+            });
+
+            [hangInput, restInput, repsInput, setsInput].forEach(function (el) {
+                el.addEventListener("input", function () {
+                    updateTotals();
+                    if (!running) timerDisplay.textContent = formatClock(readSettings().hang);
+                });
+            });
+
+            startBtn.addEventListener("click", startWorkout);
+            pauseBtn.addEventListener("click", pauseWorkout);
+            resetBtn.addEventListener("click", resetWorkout);
+
+            updateTotals();
+            timerDisplay.textContent = formatClock(readSettings().hang);
+        })();
+    </script>
+</body>
+</html>
